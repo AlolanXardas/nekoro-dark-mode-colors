@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[4,)"
+license = "MIT"
+
+[[mods]]
+    modId = "nekorodarkmodecolors"
+    version = "${version}"
+    displayName = "Nekoro Dark Mode Colors"
+    logoFile = "assets/nekorodarkmodecolors/icon.png"
+    logoBlur = false
+    authors = "Alolan Xardas"
+    displayTest = "IGNORE_ALL_VERSION"
+    description = '''
+Nekoro Dark Mode in any color: the eight colors of the resource pack or your own, picked with the Color button in the Resource Packs screen.
+'''
+
+[[dependencies.nekorodarkmodecolors]]
+    modId = "neoforge"
+    type = "required"
+    versionRange = "[21.1,)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[dependencies.nekorodarkmodecolors]]
+    modId = "minecraft"
+    type = "required"
+    versionRange = "[1.21.1,1.22)"
+    ordering = "NONE"
+    side = "CLIENT"
+
+[[mixins]]
+    config = "nekorodarkmodecolors.mixins.json"

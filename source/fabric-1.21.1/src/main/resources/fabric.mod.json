@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "nekorodarkmodecolors",
+  "version": "${version}",
+  "name": "Nekoro Dark Mode Colors",
+  "description": "Nekoro Dark Mode in any color: the eight colors of the resource pack or your own, picked with the Color button in the Resource Packs screen.",
+  "authors": [
+    "Alolan Xardas"
+  ],
+  "license": "MIT",
+  "environment": "client",
+  "mixins": [
+    "nekorodarkmodecolors.mixins.json",
+    "nekorodarkmodecolors.fabric.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.15.0",
+    "minecraft": "1.21.1",
+    "java": ">=21"
+  },
+  "icon": "assets/nekorodarkmodecolors/icon.png"
+}
