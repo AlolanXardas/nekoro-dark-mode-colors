@@ -28,5 +28,12 @@ Nekoro Dark Mode in any color: the eight colors of the resource pack or your own
     ordering = "NONE"
     side = "CLIENT"
 
+[[dependencies.nekorodarkmodecolors]]
+    modId = "nekorolibrary"
+    type = "required"
+    versionRange = "[2,)"
+    ordering = "NONE"
+    side = "CLIENT"
+
 [[mixins]]
     config = "nekorodarkmodecolors.mixins.json"

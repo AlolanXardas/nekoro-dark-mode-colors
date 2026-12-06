@@ -1,8 +1,8 @@
 package dev.xardas.nekorodarkmodecolors;
 
 import dev.xardas.nekorodarkmodecolors.Theme.Role;
+import dev.xardas.nekorolibrary.client.FlatButton;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
@@ -16,10 +16,11 @@ import java.util.Random;
 /**
  * Picks the colors of Nekoro Dark Mode: ready themes, each of the seven colors (hex field or color picker), one color
  * for a whole theme, a random theme, share codes and five saved themes. A live preview shows a piece of a window;
- * the game itself changes on Done (one resource reload, only when the colors changed); Cancel and Esc change nothing.
+ * the game itself changes on Apply (one resource reload, only when the colors changed); the X and Esc change nothing.
+ * Flat buttons and the panel come from Nekoro Library, so Nekoro Dark Mode and this mod recolor them too.
  */
 public class ColorScreen extends Screen {
-    private static final int SV = 66, HUE_W = 8;
+    private static final int SV = 66, HUE_W = 8, PANEL_W = 322, PANEL_H = 224;
     private static final Random RANDOM = new Random();
 
     private final Screen parent;
@@ -29,7 +30,7 @@ public class ColorScreen extends Screen {
     private final Theme[] slots = new Theme[ColorsConfig.SLOTS];
     /** The color the picker changes; null = the One color field. */
     private Role selected = Role.LIGHT;
-    private final Button[] labels = new Button[Theme.ROLES.length];
+    private final FlatButton[] labels = new FlatButton[Theme.ROLES.length];
     private String oneColorText = "";
     private float hue, sat, val;
     private int dragging; // 0 none, 1 square, 2 hue bar
@@ -74,8 +75,8 @@ public class ColorScreen extends Screen {
         // the seven colors
         for (Role r : Theme.ROLES) {
             int y = rowsTop + r.ordinal() * 18;
-            labels[r.ordinal()] = addRenderableWidget(Button.builder(label(r), b -> select(r))
-                .bounds(left + 14, y, 70, 16).tooltip(Tooltip.create(Component.literal(r.help))).build());
+            labels[r.ordinal()] = button(left + 14, y, 70, 16, Component.literal(r.label), r.help, () -> select(r));
+            labels[r.ordinal()].selected = r == selected;
             EditBox box = new EditBox(this.font, left + 88, y, 58, 16, Component.literal(r.label));
             box.setMaxLength(7);
             box.setValue(hex(theme.get(r)));
@@ -104,40 +105,40 @@ public class ColorScreen extends Screen {
             if (c >= 0 && selected == null) pickerFrom(c);
         });
         addRenderableWidget(oneColor);
-        addRenderableWidget(Button.builder(Component.literal("Use"), b -> {
+        button(right + 72, y, 34, 16, Component.literal("Use"), null, () -> {
             int c = Palette.parseHex(oneColor.getValue());
             if (c < 0) { say("Not a color"); return; }
             enabled = true;
             theme = Palette.oneColor(c).with(Role.OUTLINE, theme.get(Role.OUTLINE));
             refresh();
-        }).bounds(right + 72, y, 34, 16).build());
-        addRenderableWidget(Button.builder(Component.literal("Random"), b -> {
+        });
+        button(right + 108, y, 42, 16, Component.literal("Random"), null, () -> {
             int c = Mth.hsvToRgb(RANDOM.nextFloat(), 0.25F + RANDOM.nextFloat() * 0.6F, 0.8F + RANDOM.nextFloat() * 0.2F);
             enabled = true;
             theme = Palette.oneColor(c & 0xffffff);
             oneColorText = hex(c & 0xffffff);
             refresh();
-        }).bounds(right + 108, y, 42, 16).build());
+        });
 
         // share codes
         y += 20;
-        addRenderableWidget(Button.builder(Component.literal("Copy"), b -> {
+        button(right, y, 48, 16, Component.literal("Copy"), "Copy a code to share your colors", () -> {
             this.minecraft.keyboardHandler.setClipboard(theme.code());
             say("Copied");
-        }).bounds(right, y, 48, 16).tooltip(Tooltip.create(Component.literal("Copy a code to share your colors"))).build());
-        addRenderableWidget(Button.builder(Component.literal("Paste"), b -> {
+        });
+        button(right + 50, y, 48, 16, Component.literal("Paste"), "Paste a shared code", () -> {
             Theme t = Theme.parse(this.minecraft.keyboardHandler.getClipboard());
             if (t == null) { say("Not a code"); return; }
             enabled = true;
             theme = t;
             refresh();
             say("Pasted");
-        }).bounds(right + 50, y, 48, 16).tooltip(Tooltip.create(Component.literal("Paste a shared code"))).build());
-        addRenderableWidget(Button.builder(Component.literal("Invert"), b -> {
+        });
+        button(right + 100, y, 50, 16, Component.literal("Invert"), "Reverse the order of the colors", () -> {
             enabled = true;
             theme = theme.inverted();
             refresh();
-        }).bounds(right + 100, y, 50, 16).tooltip(Tooltip.create(Component.literal("Reverse the order of the colors"))).build());
+        });
 
         // saved themes
         y += 20;
@@ -145,7 +146,8 @@ public class ColorScreen extends Screen {
             int slot = s;
             Theme saved = slots[s];
             Component label = Component.literal(String.valueOf(s + 1)).withColor(saved == null ? 0x777777 : saved.get(Role.LIGHT));
-            addRenderableWidget(Button.builder(label, b -> {
+            button(right + 52 + s * 20, y, 18, 16, label,
+                saved == null ? "Click: save" : "Click: load. Shift+click: save", () -> {
                 if (slots[slot] == null || hasShiftDown()) {
                     slots[slot] = theme;
                     ColorsConfig.saveSlot(slot, theme);
@@ -157,19 +159,23 @@ public class ColorScreen extends Screen {
                     refresh();
                     say("Loaded " + (slot + 1));
                 }
-            }).bounds(right + 52 + s * 20, y, 18, 16).tooltip(Tooltip.create(Component.literal(
-                saved == null ? "Click: save" : "Click: load. Shift+click: save"))).build());
+            });
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Done"), b -> apply())
-            .bounds(cx - 100, rowsTop + 7 * 18 + 8, 98, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
-            .bounds(cx + 2, rowsTop + 7 * 18 + 8, 98, 20).build());
+        button(cx - 60, rowsTop + 7 * 18 + 8, 120, 20, Component.literal("Apply"), "Use these colors in the game", this::apply);
+        // the close button: rightmost at the top, like on every Nekoro screen; it changes nothing, like Esc
+        addRenderableWidget(FlatButton.close(FlatButton.fromRight(left + 310, 0, 12), top + 1, 12,
+            Component.literal("Close without changes"), b -> onClose()));
+    }
+
+    private FlatButton button(int x, int y, int w, int h, Component label, String tooltip, Runnable action) {
+        FlatButton b = new FlatButton(x, y, w, h, label, button -> action.run());
+        if (tooltip != null) b.setTooltip(Tooltip.create(Component.literal(tooltip)));
+        return addRenderableWidget(b);
     }
 
     private void addTop(int index, Component label, Runnable action) {
-        addRenderableWidget(Button.builder(label, b -> action.run())
-            .bounds(left + (index % 5) * 62, top + 16 + (index / 5) * 20, 60, 18).build());
+        button(left + (index % 5) * 62, top + 16 + (index / 5) * 20, 60, 18, label, null, action);
     }
 
     private void refresh() {
@@ -177,16 +183,12 @@ public class ColorScreen extends Screen {
         rebuildWidgets();
     }
 
-    private Component label(Role r) {
-        return Component.literal(r == selected ? "> " + r.label : r.label);
-    }
-
     /** Points the picker at a color (or at the One color field with null), without rebuilding the screen. */
     private void select(Role r) {
         selected = r;
         if (r != null) pickerFrom(theme.get(r));
         else if (Palette.parseHex(oneColorText) >= 0) pickerFrom(Palette.parseHex(oneColorText));
-        for (Role role : Theme.ROLES) if (labels[role.ordinal()] != null) labels[role.ordinal()].setMessage(label(role));
+        for (Role role : Theme.ROLES) if (labels[role.ordinal()] != null) labels[role.ordinal()].selected = role == r;
     }
 
     private void say(String text) {
@@ -260,6 +262,12 @@ public class ColorScreen extends Screen {
     }
 
     @Override
+    public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+        super.renderBackground(g, mouseX, mouseY, partialTick);
+        FlatButton.box(g, FlatButton.PANEL, left - 6, top - 4, PANEL_W, PANEL_H);
+    }
+
+    @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
         g.drawCenteredString(this.font, enabled ? this.title : Component.literal("Nekoro Dark Mode Colors: Off"),
@@ -326,7 +334,7 @@ public class ColorScreen extends Screen {
     }
 
     /**
-     * Done: save, and reload resources at most once, only when something changed. Opened from Resource Packs, it
+     * Apply: save, and reload resources at most once, only when something changed. Opened from Resource Packs, it
      * closes that screen too (and keeps its changes), so its own Done does not reload a second time.
      */
     private void apply() {
@@ -343,7 +351,7 @@ public class ColorScreen extends Screen {
         }
     }
 
-    /** Cancel and Esc: nothing changes, nothing reloads (saved slots stay saved). */
+    /** The X and Esc: nothing changes, nothing reloads (saved slots stay saved). */
     @Override
     public void onClose() {
         this.minecraft.setScreen(parent);
