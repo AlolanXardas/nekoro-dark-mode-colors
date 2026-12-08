@@ -13,7 +13,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * config/Nekoro/dark_mode_colors.json:
+ * config/Nekoro/DarkModeColors/colors.json:
  * {"enabled": true, "theme": "NDMC:000000.160a1f....", "saved": ["NDMC:...", "", "", "", ""]}
  */
 public final class ColorsConfig {
@@ -26,7 +26,7 @@ public final class ColorsConfig {
     private static final Theme[] saved = new Theme[SLOTS];
 
     private static Path file() {
-        return Minecraft.getInstance().gameDirectory.toPath().resolve("config/Nekoro/dark_mode_colors.json");
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config/Nekoro/DarkModeColors/colors.json");
     }
 
     public static boolean enabled() {

@@ -18,7 +18,7 @@ Download: [CurseForge](https://www.curseforge.com/minecraft/mc-mods/nekoro-dmc)
 
 ## Config
 
-`config/Nekoro/dark_mode_colors.json`: the chosen colors and the saved themes. A share code looks like
+`config/Nekoro/DarkModeColors/colors.json`: the chosen colors and the saved themes. A share code looks like
 `NDMC:000000.160a1f.231338.331c51.9951ca.c7a4eb.c7a4eb` (outline, frame, background, fill, accent, light, text).
 
 ## Building
